@@ -1,196 +1,331 @@
-# Text Analyzer App
+# AI-Powered Full-Stack Text Analyzer
 
-Full-stack AI Text Analyzer application built with **FastAPI**, **PostgreSQL (Neon/Supabase)**, **SQLAlchemy + Alembic**, **JWT Auth (bcrypt + python-jose)**, **Google Gemini (`gemini-1.5-flash`)**, and **Next.js (App Router, TypeScript, Tailwind CSS)**.
+A full-stack AI-powered text analysis application built using **FastAPI, PostgreSQL, SQLAlchemy, Next.js, TypeScript, and Google Gemini**.
 
-Users authenticate, submit **exactly 10 text boxes (150–250 words each)** with live client-side and server-side validation, receive **one unified <=100-word Gemini analysis** (themes, tone, key takeaways) strictly enforced in backend code, and browse their paginated submission history.
+The application allows authenticated users to submit exactly 10 text inputs, each containing 150–250 words. Google Gemini analyzes all 10 texts together and generates a unified analysis of up to 100 words, identifying recurring themes, overall tone, and key takeaways.
 
----
+## Live Deployment
 
-## Architecture & Repository Structure
+- **Frontend:** https://text-analyzer-app-deployment-git-main-vikasshetty134-6277.vercel.app
+- **Backend API:** https://text-analyzer-app-1.onrender.com
+- **API Documentation:** https://text-analyzer-app-1.onrender.com/docs
+- **GitHub Repository:** https://github.com/Vikasshetty3/text-analyzer-app
+
+## Key Features
+
+- **Authentication:** User registration, login, JWT-based authentication, and logout.
+- **Text Validation:** Exactly 10 text inputs, each containing 150–250 words.
+- **Live Validation:** Client-side validation with server-side verification.
+- **AI Analysis:** Unified analysis powered by Google Gemini.
+- **Strict Output Limit:** Backend-enforced maximum of 100 words.
+- **Analysis Results:** Recurring themes, overall tone, and key takeaways.
+- **Submission History:** Browse previously submitted analyses.
+- **Pagination:** Paginated submission history.
+- **Database Persistence:** Store users and submissions in PostgreSQL.
+- **API Documentation:** Interactive Swagger UI.
+- **Rate Limiting:** Protect API endpoints against excessive requests.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js, TypeScript, Tailwind CSS |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL (Neon / Supabase compatible) |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Authentication | JWT, bcrypt, python-jose |
+| AI Integration | Google Gemini 2.5 Flash |
+| Testing | Pytest |
+| Deployment | Vercel, Render |
+
+## Architecture and Repository Structure
 
 ```text
 .
 ├── backend/
 │   ├── alembic/
-│   │   ├── versions/0001_initial_schema.py
-│   │   ├── env.py
-│   │   └── script.py.mako
+│   │   └── versions/
+│   │       └── 0001_initial_schema.py
 │   ├── app/
-│   │   ├── core/          # Config, database session, JWT + bcrypt security, rate limiting
-│   │   ├── models/        # SQLAlchemy ORM models (users, submissions, revoked_tokens)
-│   │   ├── routers/       # FastAPI routes (/api/auth/*, /api/submissions/*)
-│   │   ├── schemas/       # Pydantic request/response & OpenAPI error schemas
-│   │   ├── services/      # Google Gemini client + word count / 100-word cap enforcement
-│   │   └── main.py        # FastAPI app, Swagger config, CORS, exception handlers
-│   ├── tests/             # Pytest suite for auth, submissions, caching, and rate limiting
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── database.py
+│   │   │   └── security.py
+│   │   ├── models/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── main.py
+│   ├── tests/
 │   ├── alembic.ini
-│   ├── Dockerfile
 │   ├── requirements.txt
-│   ├── seed.py            # Idempotent test user seed script
+│   ├── seed.py
 │   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── app/           # Next.js App Router pages (/, /login, /signup, /analyze, /history)
-│   │   ├── components/    # Navbar, AuthForm, SubmissionForm, AnalysisResult, HistoryList, StateViews
-│   │   └── lib/           # Typed API client, AuthContext, word-count validator
-│   ├── Dockerfile
+│   │   ├── app/
+│   │   ├── components/
+│   │   └── lib/
 │   ├── package.json
 │   └── .env.example
 ├── docs/
-│   └── er-diagram.md      # Mermaid ER diagram and PostgreSQL constraints
+│   └── er-diagram.md
 ├── docker-compose.yml
 └── README.md
 ```
 
-See [docs/er-diagram.md](docs/er-diagram.md) for the database Entity-Relationship diagram and constraint definitions.
+The backend follows a modular architecture separating API routes, database models, validation schemas, application configuration, and AI services.
 
----
+The frontend uses the Next.js App Router with reusable components and a typed API client.
+
+See `docs/er-diagram.md` for the database Entity-Relationship diagram and PostgreSQL constraints.
+
+## Application Workflow
+
+1. A user registers or logs in.
+2. The frontend authenticates the user using JWT.
+3. The user enters 10 text inputs, each containing 150–250 words.
+4. Client-side validation provides immediate feedback.
+5. The backend independently validates all submitted text.
+6. The backend sends the combined content to Google Gemini.
+7. Gemini generates a unified analysis.
+8. The backend enforces the 100-word maximum.
+9. The submission and analysis are stored in PostgreSQL.
+10. The user can inspect the result and access previous submissions through history.
 
 ## Local Development Setup
 
 ### Prerequisites
-- Python 3.11+
-- Node.js 20+ and npm
-- PostgreSQL database (free tier on [Neon](https://neon.tech) or [Supabase](https://supabase.com), or local PostgreSQL / Docker)
-- Google Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey))
 
-### 1. Backend Setup (`backend/`)
+- Python 3.11+
+- Node.js 20+
+- npm
+- PostgreSQL database (Neon, Supabase, local PostgreSQL, or Docker)
+- Google Gemini API key from Google AI Studio
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Vikasshetty3/text-analyzer-app.git
+cd text-analyzer-app
+```
+
+### 2. Backend Setup
 
 ```bash
 cd backend
 python -m venv .venv
+```
 
-# Windows PowerShell:
+Activate the virtual environment.
+
+**Windows PowerShell:**
+
+```powershell
 .\.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
+```
 
+**macOS/Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` from `backend/.env.example`:
+Create `backend/.env` using `.env.example`.
 
-```bash
-cp .env.example .env
+Configure the following environment variables:
+
+```env
+DATABASE_URL=your_postgresql_connection_string
+JWT_SECRET_KEY=your_secure_random_secret
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash
+CORS_ORIGINS=http://localhost:3000
 ```
 
-Edit `backend/.env` with your real values:
-- `DATABASE_URL`: Your Neon/Supabase PostgreSQL connection string (e.g. `postgresql://user:password@ep-example.aws.neon.tech/neondb?sslmode=require`)
-- `JWT_SECRET_KEY`: A strong random secret (`python -c "import secrets; print(secrets.token_urlsafe(32))"`)
-- `GEMINI_API_KEY`: Your Google Gemini API key
-- `CORS_ORIGINS`: `http://localhost:3000`
+Generate a secure JWT secret:
 
-### 2. Run Database Migrations
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
 
-From `backend/` (with virtual environment activated):
+Never commit actual API keys, database credentials, or JWT secrets.
+
+### 3. Database Migrations
+
+From the `backend/` directory:
 
 ```bash
 alembic upgrade head
 ```
 
-### 3. Seed a Test User
+### 4. Seed a Test User
 
 ```bash
 python seed.py
 ```
 
-By default, this creates an idempotent test account:
-- **Email**: `test@example.com`
-- **Password**: `TestPass123!`
+Default test credentials:
 
-Override via `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` environment variables if desired.
+```text
+Email: test@example.com
+Password: TestPass123!
+```
 
-### 4. Start the Backend API
+The seed script is designed to be idempotent. Override the default credentials using `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` if needed.
+
+### 5. Start the Backend
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-- API Base URL: `http://localhost:8000`
-- Interactive Swagger Docs: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
+Backend URLs:
 
-### 5. Frontend Setup (`frontend/`)
+- API: http://localhost:8000
+- Swagger: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 
-In a new terminal:
+### 6. Frontend Setup
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local
 ```
 
-Ensure `frontend/.env.local` points to your running backend:
+Create `.env.local` from `.env.example` and configure:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Start the Next.js dev server:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open http://localhost:3000.
 
----
+## Running Tests
 
-## Running Tests (Pytest)
-
-From `backend/`:
+From the backend directory:
 
 ```bash
 pytest -v
 ```
 
-The test suite uses an isolated temporary SQLite database and a mocked Gemini service so tests run fast without external API calls or modifying your Neon database.
+The test suite uses an isolated temporary SQLite database and a mocked Gemini service, allowing tests to run without modifying the production database or making external AI API calls.
 
----
+## Docker Setup
 
-## Docker Setup (Bonus)
+The project includes Docker configuration for running PostgreSQL, FastAPI, and Next.js together.
 
-To run PostgreSQL, the FastAPI backend, and the Next.js frontend together locally:
+Configure the Gemini API key in the environment, then run:
 
 ```bash
-# Provide your Gemini API key in the environment or a root .env file
-export GEMINI_API_KEY=your-gemini-api-key
 docker compose up --build
 ```
 
-- Frontend: `http://localhost:3000`
-- Backend Swagger: `http://localhost:8000/docs`
+Local services:
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000
+- Swagger: http://localhost:8000/docs
+
+## API Endpoints
+
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| GET | `/health` | No | Health and database connectivity |
+| POST | `/api/auth/signup` | No | Register a user |
+| POST | `/api/auth/login` | No | Authenticate a user |
+| POST | `/api/auth/logout` | JWT | Revoke active token |
+| GET | `/api/auth/me` | JWT | Get current user |
+| POST | `/api/submissions` | JWT | Submit 10 texts and generate analysis |
+| GET | `/api/submissions` | JWT | Retrieve paginated history |
+| GET | `/api/submissions/{id}` | JWT | Retrieve a specific submission |
+
+For detailed request and response schemas, visit the Swagger documentation.
+
+## Deployment
+
+### Database — Neon
+
+1. Create a PostgreSQL project in Neon.
+2. Obtain the PostgreSQL connection string.
+3. Configure `DATABASE_URL` in the backend environment.
+4. Apply database migrations using Alembic.
+
+### Backend — Render
+
+Configure a Python Web Service with:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+
+Configure the required environment variables:
+
+- `DATABASE_URL`
+- `JWT_SECRET_KEY`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL=gemini-2.5-flash`
+- `CORS_ORIGINS` with the deployed frontend origin
+
+### Frontend — Vercel
+
+1. Import the GitHub repository into Vercel.
+2. Set the Root Directory to `frontend`.
+3. Select Next.js as the framework.
+4. Configure the environment variable:
+
+```env
+NEXT_PUBLIC_API_URL=https://text-analyzer-app-1.onrender.com
+```
+
+5. Deploy the application.
+
+## Security and Validation
+
+- Passwords are hashed before storage.
+- JWT authentication protects private endpoints.
+- Logout revokes the active token.
+- Backend validation independently enforces input requirements.
+- Analysis output is restricted to a maximum of 100 words.
+- CORS restricts browser access to configured frontend origins.
+- Rate limiting helps protect API endpoints.
+- Database migrations are managed using Alembic.
+- Sensitive configuration is stored in environment variables.
+
+## Future Improvements
+
+- Export analysis results as PDF.
+- Add visual analytics for recurring themes.
+- Support downloadable submission history.
+- Introduce additional language support.
+- Add automated deployment and integration testing.
+- Improve monitoring and application observability.
+
+## Author
+
+**Vikas S.**
+
+Computer Science and Engineering student.
+
+GitHub: https://github.com/Vikasshetty3
 
 ---
 
-## API Endpoints Overview
-
-| Method | Endpoint | Auth | Description | Status Codes |
-|---|---|---|---|---|
-| `GET` | `/health` | No | Health & DB connectivity check | `200` |
-| `POST` | `/api/auth/signup` | No | Register user & issue JWT | `201`, `400`, `422` |
-| `POST` | `/api/auth/login` | No | Authenticate & issue JWT | `200`, `401`, `422` |
-| `POST` | `/api/auth/logout` | Bearer JWT | Revoke active JWT | `200`, `401` |
-| `GET` | `/api/auth/me` | Bearer JWT | Current user profile | `200`, `401` |
-| `POST` | `/api/submissions` | Bearer JWT | Validate 10 texts, analyze via Gemini (`<=100` words), store | `201`, `400`, `401`, `422`, `429`, `502`, `503` |
-| `GET` | `/api/submissions` | Bearer JWT | Paginated history (`page`, `page_size`) | `200`, `401`, `422` |
-| `GET` | `/api/submissions/{id}` | Bearer JWT | Single submission detail (owner-only) | `200`, `401`, `403`, `404`, `422` |
-
----
-
-## Deployment Guide
-
-### Database (Neon)
-1. Create a Neon project and copy the pooled/direct PostgreSQL connection string (`?sslmode=require`).
-2. Run `DATABASE_URL="<neon-url>" alembic upgrade head` once from `backend/` (or configure a Render release command).
-
-### Backend (Render)
-1. Create a new **Web Service** pointing to `backend/` (or using `backend/Dockerfile`).
-2. **Build Command**: `pip install -r requirements.txt`
-3. **Start Command**: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-4. Set environment variables: `DATABASE_URL`, `JWT_SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-1.5-flash`, `CORS_ORIGINS=https://<your-vercel-domain>`.
-
-### Frontend (Vercel)
-1. Import the repo in Vercel and set **Root Directory** to `frontend`.
-2. Set environment variable `NEXT_PUBLIC_API_URL=https://<your-render-backend>.onrender.com`.
-3. Deploy.
+*Built to demonstrate full-stack development, REST API design, database management, authentication, cloud deployment, and practical integration of generative AI.*
