@@ -28,7 +28,7 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/text_analyzer
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-docker-dev-secret-key-change-in-production}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: gemini-1.5-flash
+      GEMINI_MODEL: gemini-2.5-flash
       CORS_ORIGINS: http://localhost:3000
       SUBMISSION_RATE_LIMIT: 10/minute
     ports:

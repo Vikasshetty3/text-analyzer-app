@@ -67,7 +67,7 @@ class GeminiAnalyzerService:
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     temperature=0.4,
-                    max_output_tokens=220,
+                    max_output_tokens=800,
                 ),
             )
         except Exception as exc:
